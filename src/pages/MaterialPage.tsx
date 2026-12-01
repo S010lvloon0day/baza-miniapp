@@ -133,6 +133,9 @@ export default function MaterialPage({ materialId, sectionId, botUsername, onUpg
   const photoAtts = multi ? atts.filter(a => a.kind === 'photo') : []
   const fileAtts = multi ? atts.filter(a => a.kind !== 'photo') : []
 
+  // Markdown-урок: тип doc или любой материал (напр. видео), чей текст начинается с ::md::
+  const isMd = mat?.media_type === 'doc' || /^\s*::md::/.test(mat?.content || '')
+  const mdText = (mat?.content || '').replace(/^\s*::md::\s*\n?/, '')
   const initData = encodeURIComponent(tg?.initData || '')
   const furl = mat?.file_url ? `${API_BASE}${mat.file_url}?init_data=${initData}` : null
   // Встроенная веб-страница: материал с директивой "::embed:: <url>" в тексте
@@ -449,8 +452,8 @@ export default function MaterialPage({ materialId, sectionId, botUsername, onUpg
               })()}
 
               {/* Markdown-урок */}
-              {mat.media_type === 'doc' && mat.content && (
-                <div className="mb-4 -mx-0"><MarkdownLite content={mat.content} onAllSolved={() => window.dispatchEvent(new Event('baza:solved'))} /></div>
+              {isMd && mat.content && (
+                <div className="mb-4 -mx-0"><MarkdownLite content={mdText} onAllSolved={() => window.dispatchEvent(new Event('baza:solved'))} /></div>
               )}
 
               {/* Практическое задание */}
@@ -460,7 +463,7 @@ export default function MaterialPage({ materialId, sectionId, botUsername, onUpg
               })()}
 
               {/* Text content */}
-              {mat.content && !embedUrl && mat.media_type !== 'quiz' && mat.media_type !== 'task' && mat.media_type !== 'doc' && (
+              {mat.content && !embedUrl && !isMd && mat.media_type !== 'quiz' && mat.media_type !== 'task' && (
                 <>
                   <div className="px-4 pb-2.5 flex items-center justify-between gap-3">
                     <h2 className="font-display font-semibold text-[15px]">
