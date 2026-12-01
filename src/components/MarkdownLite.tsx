@@ -149,12 +149,26 @@ function inline(s: string): ReactNode[] {
 
 function Code({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
-  const copy = () => {
-    try {
-      navigator.clipboard?.writeText(text)
+  // Копируем строго исходный текст. «Скопировано» показываем только если копирование
+  // действительно прошло: сначала Clipboard API, иначе запасной способ через textarea
+  // (старые WebView Telegram на iOS/Android).
+  const copy = async () => {
+    let ok = false
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true } } catch { /* запасной способ */ }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea')
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0'
+        document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length)
+        ok = document.execCommand('copy'); ta.remove()
+      } catch { ok = false }
+    }
+    if (ok) {
       setCopied(true); setTimeout(() => setCopied(false), 1200)
       try { (window as any).Telegram?.WebApp?.HapticFeedback?.impactOccurred('light') } catch { /* */ }
-    } catch { /* */ }
+    } else {
+      try { (window as any).Telegram?.WebApp?.showAlert?.('Не удалось скопировать автоматически — выделите код пальцем и скопируйте вручную.') } catch { /* */ }
+    }
   }
   return (
     <div className="my-3 rounded-[16px] bg-[#060709] border border-white/[.07] overflow-hidden">
