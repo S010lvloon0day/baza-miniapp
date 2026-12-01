@@ -106,6 +106,8 @@ function lex(md: string): Block[] {
       out.push({ t: 'ol', items, start })
       continue
     }
+    // разделители ---, *** и ___ не выводим
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { i++; continue }
     if (line.trim() === '') { i++; continue }
     const buf: string[] = []
     while (i < lines.length && lines[i].trim() !== '' && !/^(```|#{1,6}\s|\s*\||\s*>|\s*[-*]\s|\s*\d+[.)]\s)/.test(lines[i])) {
