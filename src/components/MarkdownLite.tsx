@@ -178,7 +178,7 @@ function Code({ text }: { text: string }) {
           <Icon name={copied ? 'check' : 'copy'} size={14} />{copied ? 'Скопировано' : 'Копировать'}
         </button>
       </div>
-      <pre className="p-3.5 overflow-x-auto text-[12.5px] leading-[1.65] text-fg/90 font-mono">{text}</pre>
+      <pre className="p-3.5 overflow-x-auto select-text text-[12.5px] leading-[1.65] text-fg/90 font-mono">{text}</pre>
     </div>
   )
 }
