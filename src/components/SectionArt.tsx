@@ -387,6 +387,37 @@ const ARTS: Art[] = [
     </g>
     {[0, 1, 2, 3].map(i => <circle key={i} className="sa-float" style={d(i, .5)} cx={20 + i * 37} cy={146 - (i % 2) * 8} r="2.5" fill="var(--cv)" />)}
   </>) },
+  { key: 'vpnkey', c: '#00E5A0', bg: '#003D2B', draw: () => {
+    const route = 'M30 118C30 70 70 96 84 70S108 44 112 50'
+    return (<>
+      {/* телефон → зашифрованный туннель → сервер */}
+      <rect x="16" y="108" width="28" height="44" rx="6" fill="#06140F" stroke="var(--cv)" strokeWidth="1.4" />
+      <rect x="21" y="114" width="18" height="26" rx="2" fill="var(--cv)" opacity=".18" />
+      <path d="M26 125l3 3 6-7" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={route} stroke="var(--cv)" strokeWidth="9" opacity=".12" fill="none" strokeLinecap="round" />
+      <path className="sa-dash" d={route} stroke="var(--cv)" strokeWidth="1.6" strokeDasharray="4 6" fill="none" strokeLinecap="round" />
+      {[0, 1, 2].map(i => (
+        <g key={i}>
+          <rect x="-4" y="-4" width="8" height="8" rx="2" fill="#fff" opacity=".95" />
+          <animateMotion dur="2.6s" begin={`${i * 0.87}s`} repeatCount="indefinite" path={route} />
+        </g>
+      ))}
+      <rect x="98" y="34" width="44" height="76" rx="6" fill="#06140F" stroke="var(--cv)" strokeWidth="1.4" />
+      {[0, 1, 2].map(i => (
+        <g key={i}>
+          <rect x="104" y={42 + i * 22} width="32" height="16" rx="3" fill="var(--cv)" opacity=".12" stroke="var(--cv)" strokeWidth=".8" />
+          <circle className="sa-blink" style={d(i, .33)} cx="110" cy={50 + i * 22} r="2" fill="#fff" />
+          <rect x="116" y={48 + i * 22} width="14" height="3" rx="1.5" fill="var(--cv)" opacity=".7" />
+        </g>
+      ))}
+      <g className="sa-float">
+        <circle className="sa-halo" cx="64" cy="34" r="20" fill="none" stroke="var(--cv)" strokeWidth="1.2" />
+        <path d="M64 16l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V22z" fill="var(--cv)" />
+        <path d="M57 35l5 5 9-10" stroke="#06140F" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <text x="104" y="128" fontSize="9" fontWeight="700" fill="var(--cv)" fontFamily="ui-monospace,Menlo,monospace" opacity=".85">vless://</text>
+    </>)
+  } },
   { key: 'summit', c: '#FF8A3D', bg: '#4A1C05', draw: () => (<>
     <g className="sa-rot" style={{ transformOrigin: '36px 36px' }}>{Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return <path key={i} d={`M${(36 + Math.cos(a) * 20).toFixed(1)} ${(36 + Math.sin(a) * 20).toFixed(1)}L${(36 + Math.cos(a) * 27).toFixed(1)} ${(36 + Math.sin(a) * 27).toFixed(1)}`} stroke="var(--cv)" strokeWidth="2" strokeLinecap="round" opacity=".7" /> })}</g>
     <circle className="sa-pulse" cx="36" cy="36" r="13" fill="var(--cv)" opacity=".85" />
@@ -401,6 +432,7 @@ const ARTS: Art[] = [
 /* Тема раздела → любимые рисунки (по порядку предпочтения). */
 const THEMES: [string[], string[]][] = [
   // «Знания Маркаряна» — у каждого подраздела свой смысловой рисунок
+  [['поднять свой vpn', 'свой vpn', 'свой впн'], ['vpnkey']],
   [['знания маркаряна'], ['summit']],
   [['эфиры базы', 'эфиры 2022', 'эфиры 2023', 'эфиры 2024', 'эфиры 2025'], ['eq', 'waves', 'packets', 'bubbles']],
   [['подкасты, гайды', 'интервью и большие', 'аудиоподкасты'], ['film', 'eq', 'bubbles']],

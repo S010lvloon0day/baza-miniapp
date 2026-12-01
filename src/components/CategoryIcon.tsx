@@ -32,6 +32,7 @@ const KEYWORD_TABLE: Array<[string[], IconKey]> = [
   [['криптовал', 'крипта', 'bitcoin', 'defi', 'кошел'], 'icon_coin'],
   [['linux', 'линукс', 'терминал'], 'icon_terminal'],
   [['нейросет', 'ии ', 'ai', 'gpt'], 'icon_ai'],
+  [['vpn', 'впн'], 'icon_shield'],
   [['пентест', 'pentest'], 'icon_shield'],
   [['парол', 'crypt', 'шифр'], 'icon_unlock'],
   [['сеть', 'network', 'операционн'], 'icon_cpu'],

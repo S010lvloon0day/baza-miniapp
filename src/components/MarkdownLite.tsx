@@ -17,14 +17,34 @@ type Block =
   | { t: 'hacklab'; text: string }
   | { t: 'table'; rows: string[][]; head: boolean }
   | { t: 'ul'; items: string[] }
-  | { t: 'ol'; items: string[] }
+  | { t: 'ol'; items: string[]; start: number }
   | { t: 'quote'; text: string }
   | { t: 'h'; level: number; text: string }
   | { t: 'p'; text: string }
 
 type Node = Block | { t: 'acc'; title: string; blocks: Block[] }
 
+// Код внутри пунктов списка («   ```») и цитат («> ```») выравниваем к началу строки,
+// иначе он не распознаётся как блок кода и копируется с лишними отступами.
+function normFences(md: string): string {
+  const out: string[] = []
+  let pre: string | null = null
+  for (const l of md.replace(/\r/g, '').split('\n')) {
+    if (pre === null) {
+      const m = l.match(/^(\s*(?:>\s?)?)```/)
+      if (m && m[1]) { pre = m[1]; out.push(l.slice(pre.length)); continue }
+      out.push(l)
+    } else {
+      const s = l.startsWith(pre) ? l.slice(pre.length) : (pre.includes('>') ? l.replace(/^\s*>\s?/, '') : l.replace(/^\s+/, ''))
+      out.push(s)
+      if (/^```\s*$/.test(s)) pre = null
+    }
+  }
+  return out.join('\n')
+}
+
 function lex(md: string): Block[] {
+  md = normFences(md || '')
   // Эмодзи-маркеры в заголовках и пунктах заменяются фирменным оформлением (ромбы-маркеры уже есть).
   let inCode = false
   const lines = (md || '').replace(/\r/g, '').split('\n').map(l => {
@@ -81,8 +101,9 @@ function lex(md: string): Block[] {
     }
     if (/^\s*\d+[.)]\s+/.test(line)) {
       const items: string[] = []
+      const start = parseInt(line.trim(), 10) || 1
       while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*\d+[.)]\s+/, '')); i++ }
-      out.push({ t: 'ol', items })
+      out.push({ t: 'ol', items, start })
       continue
     }
     if (line.trim() === '') { i++; continue }
@@ -164,7 +185,7 @@ function Blocks({ blocks, onSolve }: { blocks: Block[]; onSolve?: (tid: number) 
           <div key={i} className="my-3 py-3 px-3.5 rounded-[14px] border-l-[3px] border-purple bg-purple/[.10] text-[14.5px] leading-[1.65] text-fg/85 whitespace-pre-wrap break-words">{inline(b.text)}</div>
         )
         if (b.t === 'ul') return <ul key={i} className="my-1.5 pl-1 flex flex-col gap-1">{b.items.map((it, k) => <li key={k} className="flex gap-2.5 text-[15px] leading-[1.65] text-fg/85"><span className="shrink-0 mt-[9px] w-[6px] h-[6px] rotate-45 bg-green" /><span className="break-words">{inline(it)}</span></li>)}</ul>
-        if (b.t === 'ol') return <ol key={i} className="my-1.5 pl-1 flex flex-col gap-1">{b.items.map((it, k) => <li key={k} className="flex gap-2.5 text-[15px] leading-[1.65] text-fg/85"><span className="text-green shrink-0 font-semibold tabular-nums">{k + 1}.</span><span className="break-words">{inline(it)}</span></li>)}</ol>
+        if (b.t === 'ol') return <ol key={i} className="my-1.5 pl-1 flex flex-col gap-1">{b.items.map((it, k) => <li key={k} className="flex gap-2.5 text-[15px] leading-[1.65] text-fg/85"><span className="text-green shrink-0 font-semibold tabular-nums">{b.start + k}.</span><span className="break-words">{inline(it)}</span></li>)}</ol>
         if (b.t === 'table') return (
           <div key={i} className="my-3 overflow-x-auto rounded-[14px] border border-white/[.07]">
             <table className="w-full text-[13px] border-collapse">
