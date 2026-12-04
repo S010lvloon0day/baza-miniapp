@@ -413,6 +413,28 @@ export default function HomePage({ onSection, onMaterial, onTabCats, onCompete, 
           )
         })()}
 
+        {/* Временная почта — заметный промо-блок сразу под поиском */}
+        {onTempMail && (
+          <button onClick={onTempMail} className="anim-up relative w-full overflow-hidden rounded-[20px] p-[1.5px] text-left active:scale-[.99] transition-transform" style={{ animationDelay: '.07s', background: 'linear-gradient(120deg,#7657FF,#3D8BFF 55%,#3DFFC8)' }}>
+            <span className="relative flex items-center gap-3.5 rounded-[19px] px-4 py-4" style={{ background: 'radial-gradient(420px 140px at 0% 0%, rgba(118,87,255,.28), transparent 70%), #101116' }}>
+              <span className="shrink-0 w-[52px] h-[52px] rounded-2xl flex items-center justify-center text-white" style={{ background: 'linear-gradient(135deg,#7657FF,#3D8BFF)', boxShadow: '0 8px 24px rgba(118,87,255,.45)' }}>
+                <Icon name="send" size={24} accent="#fff" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="flex items-center gap-2">
+                  <span className="text-[16.5px] font-bold text-white">Временная почта</span>
+                  <span className="px-1.5 py-[1px] rounded-md text-[10px] font-bold tracking-wide text-[#0B0C10]" style={{ background: '#3DFFC8' }}>НОВОЕ</span>
+                </span>
+                <span className="block mt-0.5 text-[12.5px] leading-snug text-white/70">Свой адрес @s010lvloon.com за секунду — письма и коды прямо здесь</span>
+              </span>
+              <span className="shrink-0 flex flex-col items-end gap-1">
+                {!premium && <span className="flex items-center gap-1 text-[10.5px] text-[#FFC94D]"><Icon name="crown" size={11} accent="current" />Premium</span>}
+                <span className="w-8 h-8 rounded-full bg-white/[.08] flex items-center justify-center text-white text-[16px]">→</span>
+              </span>
+            </span>
+          </button>
+        )}
+
         {/* Глобус + продолжить */}
         <div className="hero-v2 anim-up" style={{ animationDelay: '.1s' }}>
           <i className="hv-g1" /><i className="hv-g2" /><i className="hv-g3" />
@@ -549,18 +571,6 @@ export default function HomePage({ onSection, onMaterial, onTabCats, onCompete, 
 
         {/* Игра «Сними маску» */}
         {onMask && <MaskCard onOpen={onMask} />}
-
-        {/* Временная почта */}
-        {onTempMail && (
-          <button onClick={onTempMail} className="anim-up w-full flex items-center gap-3 rounded-2xl border border-white/[.07] bg-[#121318] px-4 py-3.5 text-left active:bg-[#16181E]">
-            <span className="shrink-0 w-11 h-11 rounded-xl bg-green/15 text-green flex items-center justify-center"><Icon name="send" size={20} accent="current" /></span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-[15px] font-semibold text-white">Временная почта</span>
-              <span className="block text-[12px] text-gray truncate">Одноразовые адреса @s010lvloon.com для регистраций</span>
-            </span>
-            {!premium && <span className="shrink-0 flex items-center gap-1 text-[11px] text-[#FFC94D]"><Icon name="crown" size={12} accent="current" />Premium</span>}
-          </button>
-        )}
 
         {/* Живой чат */}
         <LiveChat onOpen={onChat} />
