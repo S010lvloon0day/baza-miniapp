@@ -20,7 +20,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T 
 
 export const tempmail = {
   status: () => call<TmStatus>('GET', '/api/tempmail'),
-  create: (name?: string) => call<{ box: TmBox }>('POST', '/api/tempmail', { name: name || '' }),
+  create: (name?: string, ttl?: 1 | 24) => call<{ box: TmBox }>('POST', '/api/tempmail', { name: name || '', ttl: ttl ?? 24 }),
+  suggest: () => call<{ name: string }>('GET', '/api/tempmail/suggest'),
   messages: (id: string) => call<{ box: TmBox; messages: TmMsgShort[]; total: number }>('GET', `/api/tempmail/${id}`),
   message: (id: string, mid: string) => call<{ message: TmMsg }>('GET', `/api/tempmail/${id}/${mid}`),
   remove: (id: string) => call<{ ok: boolean }>('DELETE', `/api/tempmail/${id}`),

@@ -141,6 +141,8 @@ export default function TempMailPage({ onUpgrade }: { onUpgrade?: () => void }) 
   const [err, setErr] = useState('')
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
+  const [ttl, setTtl] = useState<1 | 24>(24)
+  const [rolling, setRolling] = useState(false)
   const [openBox, setOpenBox] = useState<TmBox | null>(null)
   const [toast, setToast] = useState('')
   const showToast = (s: string) => { setToast(s); window.setTimeout(() => setToast(''), 2200) }
@@ -149,10 +151,17 @@ export default function TempMailPage({ onUpgrade }: { onUpgrade?: () => void }) 
 
   const create = async () => {
     setBusy(true)
-    const r = await tempmail.create(name.trim().toLowerCase()).catch(() => ({ error: 'network', text: 'Нет связи' } as const))
+    const r = await tempmail.create(name.trim().toLowerCase(), ttl).catch(() => ({ error: 'network', text: 'Нет связи' } as const))
     setBusy(false)
     if ('box' in r && r.box) { setName(''); showToast('Ящик создан'); await load(); setOpenBox(r.box); copy(r.box.email) }
     else showToast(r.text || 'Не удалось создать ящик')
+  }
+
+  const roll = async () => {
+    setRolling(true)
+    const r = await tempmail.suggest().catch(() => null)
+    setRolling(false)
+    if (r?.name) { setName(r.name); tg?.HapticFeedback?.notificationOccurred?.('success') }
   }
 
   return (
@@ -177,12 +186,22 @@ export default function TempMailPage({ onUpgrade }: { onUpgrade?: () => void }) 
         <div className="px-4 pt-3 pb-28 flex flex-col gap-3">
           <div className={`${card} px-4 py-3.5`}>
             <div className="text-[15px] font-semibold text-white">Новый ящик</div>
-            <div className="mt-0.5 text-[12px] text-gray">Пустое имя — случайный адрес. Живёт {st.ttl_h} ч, потом удаляется вместе с письмами.</div>
+            <div className="mt-0.5 text-[12px] text-gray">Впишите своё имя или нажмите 🎲 — подставим случайное. Пустое поле тоже даст случайный адрес.</div>
             <div className="mt-3 flex items-center rounded-xl bg-[#0C0D11] border border-white/[.08] overflow-hidden">
               <input value={name} onChange={e => setName(e.target.value.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 30))}
                 placeholder="случайное имя" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 className="flex-1 min-w-0 bg-transparent px-3 h-11 text-[14px] text-white outline-none placeholder:text-white/30" />
-              <span className="shrink-0 pr-3 text-[13px] text-gray">@{st.domain}</span>
+              <span className="shrink-0 pr-2 text-[13px] text-gray">@{st.domain}</span>
+              <button onClick={roll} disabled={rolling} aria-label="Случайное имя" title="Случайное имя"
+                className={`shrink-0 w-11 h-11 border-l border-white/[.08] text-[20px] flex items-center justify-center active:bg-white/[.06] ${rolling ? 'animate-spin' : ''}`}>🎲</button>
+            </div>
+            <div className="mt-3 flex items-center gap-2">
+              <span className="text-[12px] text-gray mr-1">Живёт:</span>
+              {([1, 24] as const).filter(h => h <= st.ttl_h).map(h => (
+                <button key={h} onClick={() => setTtl(h)}
+                  className={`px-3 h-8 rounded-lg text-[12.5px] font-semibold ${ttl === h ? 'bg-green/20 text-green' : 'bg-white/[.05] text-white/70'}`}>{h === 1 ? '1 час' : `${h} часа`}</button>
+              ))}
+              <span className="ml-auto text-[11px] text-gray">потом удалится с письмами</span>
             </div>
             <button onClick={create} disabled={busy || st.boxes.length >= st.max}
               className="btn-primary w-full mt-3 !h-[48px] !rounded-[14px] disabled:opacity-50">
