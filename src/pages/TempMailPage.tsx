@@ -58,7 +58,7 @@ function MessageView({ box, mid, onBack, onToast }: { box: TmBox; mid: string; o
   useEffect(() => {
     tempmail.message(box.id, mid).then(r => { if (r.message) setM(r.message); else setErr('Письмо не найдено') }).catch(() => setErr('Нет связи'))
   }, [box.id, mid])
-  const fit = () => { const f = frame.current; if (f?.contentDocument) f.style.height = Math.min(4000, f.contentDocument.documentElement.scrollHeight + 8) + 'px' }
+  const fit = () => { const f = frame.current; const d = f?.contentDocument; if (f && d?.body) { f.style.height = '60px'; f.style.height = Math.min(4000, Math.max(80, d.body.scrollHeight + 28)) + 'px'; d.querySelectorAll('img').forEach(i => i.addEventListener('load', fit, { once: true })) } }
 
   if (err) return <div className="px-4 pt-4 text-gray text-[14px]">{err}</div>
   if (!m) return <div className="px-4 pt-6 text-center text-gray text-[13px]">Загружаю письмо…</div>
