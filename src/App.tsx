@@ -14,6 +14,7 @@ const GiveawayPage = lazy(() => import('./pages/GiveawayPage'))
 const MaskGamePage = lazy(() => import('./pages/mask/MaskGamePage'))
 const SubmitPage = lazy(() => import('./pages/SubmitPage'))
 const SkladPage = lazy(() => import('./pages/SkladPage'))
+const TempMailPage = lazy(() => import('./pages/TempMailPage'))
 const CoursesListPage = lazy(() => import('./pages/courses/CoursesListPage'))
 const CourseDetailPage = lazy(() => import('./pages/courses/CourseDetailPage'))
 const CoursePlayer = lazy(() => import('./pages/courses/CoursePlayer'))
@@ -66,6 +67,7 @@ type View =
   | { type: 'compete' }
   | { type: 'mask' }
   | { type: 'sklad' }
+  | { type: 'tempmail' }
 
 /** Ссылка из бота: ?m=<id> / startapp=m<id> — материал, ?feedback=1 / startapp=feedback — лента. */
 function readDeepLink(): { code?: string; pay?: boolean; material?: number; feedback?: boolean; chat?: boolean; chatMsg?: number; mask?: boolean; pvp?: string } {
@@ -319,6 +321,7 @@ export default function App() {
   const openCompete = () => setStack(s => [...s, { type: 'compete' }])
   const openMask = () => setStack(s => [...s, { type: 'mask' }])
   const openSklad = () => setStack(s => [...s, { type: 'sklad' }])
+  const openTempMail = () => setStack(s => [...s, { type: 'tempmail' }])
 
   const openCourse = (courseId: number, title = 'Курс') =>
     setStack(s => [...s, { type: 'course', courseId, title }])
@@ -342,7 +345,7 @@ export default function App() {
 
   const renderContent = () => {
     if (!top) {
-      if (tab === 'home')   return <HomePage onSection={openSection} onMaterial={openMaterial} onTabCats={() => switchTab('cats')} onSubmit={openSubmit} onCompete={openCompete} onChat={() => switchTab('chat')} onMask={maskVisible ? openMask : undefined} onSklad={openSklad} onUpgrade={() => { setStack([]); setTab('prof'); setUpgradePending(true) }} />
+      if (tab === 'home')   return <HomePage onSection={openSection} onMaterial={openMaterial} onTabCats={() => switchTab('cats')} onSubmit={openSubmit} onCompete={openCompete} onChat={() => switchTab('chat')} onMask={maskVisible ? openMask : undefined} onSklad={openSklad} onTempMail={openTempMail} onUpgrade={() => { setStack([]); setTab('prof'); setUpgradePending(true) }} />
       if (tab === 'cats')   return <CatsPage onSection={openSection} onGiveaway={giveawayVisible ? openGiveaway : undefined} />
       if (tab === 'search') return <SearchPage onMaterial={openMaterial} />
       if (tab === 'favs')   return <LibraryPage bmTick={bmTick} onMaterial={openMaterial} onSection={openSection} onCourse={openCourse} />
@@ -359,6 +362,9 @@ export default function App() {
     }
     if (top?.type === 'compete') {
       return <CompetePage />
+    }
+    if (top?.type === 'tempmail') {
+      return <TempMailPage onUpgrade={() => { setStack([]); setTab('prof'); setUpgradePending(true) }} />
     }
     if (top?.type === 'sklad') {
       return <SkladPage onUpgrade={() => { setStack([]); setTab('prof'); setUpgradePending(true) }} />
@@ -416,6 +422,9 @@ export default function App() {
     }
     if (top.type === 'compete') {
       return <Header showBack fullscreen={fs} onToggleFullscreen={fsSupported ? toggleFullscreen : undefined} onBack={goBack} title="Рейтинг" />
+    }
+    if (top.type === 'tempmail') {
+      return <Header showBack fullscreen={fs} onToggleFullscreen={fsSupported ? toggleFullscreen : undefined} onBack={goBack} title="Временная почта" />
     }
     if (top.type === 'sklad') {
       return <Header showBack fullscreen={fs} onToggleFullscreen={fsSupported ? toggleFullscreen : undefined} onBack={goBack} title="Поиск курсов" />

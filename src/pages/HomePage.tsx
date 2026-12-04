@@ -24,6 +24,7 @@ interface Props {
   onChat?: () => void
   onMask?: () => void
   onSklad?: () => void
+  onTempMail?: () => void
   onUpgrade?: () => void
 }
 
@@ -332,7 +333,7 @@ function WeekRating({ c, onOpen, onPlay }: { c: Compete; onOpen?: () => void; on
   )
 }
 
-export default function HomePage({ onSection, onMaterial, onTabCats, onCompete, onChat, onMask, onSklad, onUpgrade }: Props) {
+export default function HomePage({ onSection, onMaterial, onTabCats, onCompete, onChat, onMask, onSklad, onTempMail, onUpgrade }: Props) {
   const [quota, setQuota] = useState<SkladStatus | null>(null)
   const [prog, setProg] = useState<ProgressData | null>(null)
   const [sections, setSections] = useState<Section[]>([])
@@ -548,6 +549,18 @@ export default function HomePage({ onSection, onMaterial, onTabCats, onCompete, 
 
         {/* Игра «Сними маску» */}
         {onMask && <MaskCard onOpen={onMask} />}
+
+        {/* Временная почта */}
+        {onTempMail && (
+          <button onClick={onTempMail} className="anim-up w-full flex items-center gap-3 rounded-2xl border border-white/[.07] bg-[#121318] px-4 py-3.5 text-left active:bg-[#16181E]">
+            <span className="shrink-0 w-11 h-11 rounded-xl bg-green/15 text-green flex items-center justify-center"><Icon name="send" size={20} accent="current" /></span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[15px] font-semibold text-white">Временная почта</span>
+              <span className="block text-[12px] text-gray truncate">Одноразовые адреса @s010lvloon.com для регистраций</span>
+            </span>
+            {!premium && <span className="shrink-0 flex items-center gap-1 text-[11px] text-[#FFC94D]"><Icon name="crown" size={12} accent="current" />Premium</span>}
+          </button>
+        )}
 
         {/* Живой чат */}
         <LiveChat onOpen={onChat} />
