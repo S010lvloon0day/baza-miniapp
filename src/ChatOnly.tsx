@@ -1,0 +1,31 @@
+/* Чат S010 отдельно от Базы: открывается из хаба экосистемы (?chatonly=1&topic=…&ret=…).
+   Тот же ChatPage со всеми функциями; облачная синхронизация и остальное приложение не запускаются. */
+import { lazy, Suspense, useEffect } from 'react'
+import { setChatTopic } from './api/client'
+
+const ChatPage = lazy(() => import('./pages/ChatPage'))
+const tg = (window as any).Telegram?.WebApp
+const sp = new URLSearchParams(location.search)
+const topic = (sp.get('topic') || '').replace(/[^a-z0-9_-]/gi, '')
+if (topic) setChatTopic(topic)
+const ret = sp.get('ret') || ''
+const RET_OK = /^https:\/\/(bazabot|hub)\.s010lvloon\.com\//.test(ret)
+
+function exit() {
+  if (RET_OK) location.replace(ret)
+  else tg?.close?.()
+}
+
+export default function ChatOnly() {
+  useEffect(() => {
+    try { tg?.ready?.(); tg?.expand?.() } catch { /* */ }
+    tg?.BackButton?.show?.()
+    tg?.BackButton?.onClick?.(exit)
+    return () => tg?.BackButton?.offClick?.(exit)
+  }, [])
+  return (
+    <Suspense fallback={null}>
+      <ChatPage onBack={exit} onOpenMaterial={(id: number) => tg?.openTelegramLink?.(`https://t.me/s010lvloonbazabot?startapp=m${id}`)} />
+    </Suspense>
+  )
+}
