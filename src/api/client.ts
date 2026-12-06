@@ -366,6 +366,15 @@ export interface ChatUserCard {
 let _chatTopic = 'general'
 export const setChatTopic = (t: string) => { _chatTopic = t }
 export const getChatTopic = () => _chatTopic
+/** Темы сервисов экосистемы S010 — в приложении Базы не показываются; в режиме chatonly — свой список. */
+const ECO_TOPICS = ['s010', 'english', 'mail', 'escrow', 'kino']
+let _topicAllow: string[] | null = null
+export const setChatTopicAllow = (a: string[] | null) => { _topicAllow = a && a.length ? a : null }
+export const chatTopicFilter = <T extends { id: string }>(ts: T[]): T[] =>
+  _topicAllow ? _topicAllow.map(id => ts.find(t => t.id === id)).filter(Boolean) as T[] : ts.filter(t => !ECO_TOPICS.includes(t.id))
+let _chatTitle = 'Чат'
+export const setChatTitle = (t: string) => { _chatTitle = t || 'Чат' }
+export const getChatTitle = () => _chatTitle
 
 export const api = {
   sections:       ()             => get<{ sections: Section[] }>('/api/sections'),

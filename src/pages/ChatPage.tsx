@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback, useMemo, memo, Fragment } fro
 import { AnimatePresence, motion } from 'framer-motion'
 import lottie from 'lottie-web'
 import { inflate as pakoInflate } from 'pako'
-import { api, setChatTopic, getChatTopic } from '../api/client'
+import { api, setChatTopic, getChatTopic, chatTopicFilter, getChatTitle } from '../api/client'
 import type { ChatMsg, ChatUserCard, ChatMember, ChatTopic, ChatOnline } from '../api/client'
 import { renderRich, firstUrl, LinkPreviewCard, FORMATS } from './chat/rich'
 import MediaViewer, { type ViewItem } from './chat/MediaViewer'
@@ -958,7 +958,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
   const [mutePurge, setMutePurge] = useState(false)
   const pendingJump = useRef<number | null>(initialMsg ?? null)
   useEffect(() => {
-    const load = () => api.chatTopics().then(r => setTopics(r.topics || [])).catch(() => {})
+    const load = () => api.chatTopics().then(r => setTopics(chatTopicFilter(r.topics || []))).catch(() => {})
     load()
     const t = window.setInterval(() => { if (!document.hidden) load() }, 15000)
     return () => window.clearInterval(t)
@@ -2040,7 +2040,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
           <LogoTile size={40} />
         </button>
         <div className="flex-1 min-w-0">
-          <div className="font-display font-extrabold text-[22px] leading-none tracking-[-.04em] truncate">Чат</div>
+          <div className="font-display font-extrabold text-[22px] leading-none tracking-[-.04em] truncate">{getChatTitle()}</div>
           <div className="chat-sub flex items-center gap-1.5 mt-1.5 whitespace-nowrap overflow-hidden">
             <span className="pulse-dot" style={{ width: 6, height: 6 }} />
             <button onClick={openOnline} className="tabular-nums chat-online">{online} онлайн</button>
