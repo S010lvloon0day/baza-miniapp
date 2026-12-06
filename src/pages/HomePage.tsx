@@ -573,7 +573,7 @@ export default function HomePage({ onSection, onMaterial, onTabCats, onCompete, 
         {onMask && <MaskCard onOpen={onMask} />}
 
         {/* Живой чат */}
-        <LiveChat onOpen={onChat} />
+        {onChat && <LiveChat onOpen={onChat} />}
 
         {/* Рейтинг недели */}
         {compete && <WeekRating c={compete} onOpen={onCompete} onPlay={playNext} />}

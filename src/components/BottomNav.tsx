@@ -11,7 +11,6 @@ const ICONS: Record<Exclude<Tab, 'search'>, IconName> = {
 
 const TABS: { id: Exclude<Tab, 'search'>; label: string }[] = [
   { id: 'home',   label: 'Главная'   },
-  { id: 'chat',   label: 'Чат'       },
   { id: 'cats',   label: 'Разделы'   },
   { id: 'favs',   label: 'Библиотека' },
   { id: 'prof',   label: 'Профиль'    },

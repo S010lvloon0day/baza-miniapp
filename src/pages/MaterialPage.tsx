@@ -504,7 +504,7 @@ export default function MaterialPage({ materialId, sectionId, botUsername, onUpg
               <MaterialSocial key={'soc-' + materialId} materialId={materialId} />
 
               {/* Обсудить в чате: карточка материала подставляется в поле ввода */}
-              <button onClick={() => {
+              {false && (<button onClick={() => {
                   try { localStorage.setItem('chat_draft:' + getChatTopic(), `#m${materialId} `) } catch { /* */ }
                   window.dispatchEvent(new CustomEvent('baza:open-chat'))
                 }}
@@ -516,7 +516,7 @@ export default function MaterialPage({ materialId, sectionId, botUsername, onUpg
                   <span className="block text-[12px] text-gray">Отправить карточку материала и задать вопрос</span>
                 </span>
                 <Icon name="chevR" size={16} className="text-gray" />
-              </button>
+              </button>)}
             </motion.div>
           ) : null}
         </AnimatePresence>

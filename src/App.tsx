@@ -89,7 +89,7 @@ function readDeepLink(): { code?: string; pay?: boolean; material?: number; feed
 export default function App() {
   const [deepLink] = useState(readDeepLink)
   const [started, setStarted] = useState(() => !!localStorage.getItem('started') || !!deepLink.pay || !!deepLink.material || !!deepLink.code || deepLink.feedback || !!deepLink.chat)
-  const [tab, setTab] = useState<Tab>(deepLink.chat ? 'chat' : deepLink.pay ? 'prof' : 'home')
+  const [tab, setTab] = useState<Tab>(deepLink.pay ? 'prof' : 'home')
   const [stack, setStack] = useState<View[]>([])
   const [bmTick, setBmTick] = useState(0)
   const [notifyOpen, setNotifyOpen] = useState(false)
@@ -276,7 +276,7 @@ export default function App() {
   }
   // «Обсудить в чате» из материала
   useEffect(() => {
-    const h = () => { setTab('chat'); setStack([]) }
+    const h = () => { /* chat moved to S010 */ }
     window.addEventListener('baza:open-chat', h)
     return () => window.removeEventListener('baza:open-chat', h)
   }, [])
@@ -344,7 +344,7 @@ export default function App() {
 
   const renderContent = () => {
     if (!top) {
-      if (tab === 'home')   return <HomePage onSection={openSection} onMaterial={openMaterial} onTabCats={() => switchTab('cats')} onSubmit={openSubmit} onCompete={openCompete} onChat={() => switchTab('chat')} onMask={maskVisible ? openMask : undefined} onSklad={openSklad} onUpgrade={() => { setStack([]); setTab('prof'); setUpgradePending(true) }} />
+      if (tab === 'home')   return <HomePage onSection={openSection} onMaterial={openMaterial} onTabCats={() => switchTab('cats')} onSubmit={openSubmit} onCompete={openCompete} onMask={maskVisible ? openMask : undefined} onSklad={openSklad} onUpgrade={() => { setStack([]); setTab('prof'); setUpgradePending(true) }} />
       if (tab === 'cats')   return <CatsPage onSection={openSection} onGiveaway={giveawayVisible ? openGiveaway : undefined} />
       if (tab === 'search') return <SearchPage onMaterial={openMaterial} />
       if (tab === 'favs')   return <LibraryPage bmTick={bmTick} onMaterial={openMaterial} onSection={openSection} onCourse={openCourse} />
