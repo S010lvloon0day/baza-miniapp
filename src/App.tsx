@@ -321,7 +321,6 @@ export default function App() {
   const openCompete = () => setStack(s => [...s, { type: 'compete' }])
   const openMask = () => setStack(s => [...s, { type: 'mask' }])
   const openSklad = () => setStack(s => [...s, { type: 'sklad' }])
-  const openTempMail = () => setStack(s => [...s, { type: 'tempmail' }])
 
   const openCourse = (courseId: number, title = 'Курс') =>
     setStack(s => [...s, { type: 'course', courseId, title }])
