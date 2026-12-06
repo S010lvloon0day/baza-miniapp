@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback, useMemo, memo, Fragment } fro
 import { AnimatePresence, motion } from 'framer-motion'
 import lottie from 'lottie-web'
 import { inflate as pakoInflate } from 'pako'
-import { api, setChatTopic, getChatTopic, chatTopicFilter, getChatTitle } from '../api/client'
+import { api, setChatTopic, getChatTopic, chatTopicFilter, getChatTitle, getHideTopicBar } from '../api/client'
 import type { ChatMsg, ChatUserCard, ChatMember, ChatTopic, ChatOnline } from '../api/client'
 import { renderRich, firstUrl, LinkPreviewCard, FORMATS } from './chat/rich'
 import MediaViewer, { type ViewItem } from './chat/MediaViewer'
@@ -2081,7 +2081,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
         )}
       </div>
 
-      {!searchOpen && topics.length > 1 && (
+      {!searchOpen && topics.length > 1 && !getHideTopicBar() && (
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-3 py-2 shrink-0 border-b border-white/[.06] bg-bg">
           {topics.map(t => (
             <button key={t.id}

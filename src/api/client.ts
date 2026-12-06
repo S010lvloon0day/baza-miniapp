@@ -375,6 +375,10 @@ export const chatTopicFilter = <T extends { id: string }>(ts: T[]): T[] =>
 let _chatTitle = 'Чат'
 export const setChatTitle = (t: string) => { _chatTitle = t || 'Чат' }
 export const getChatTitle = () => _chatTitle
+/** В чатах хаба экосистемы вкладки тем не показываются: каждая комната — один чат. */
+let _hideTopicBar = false
+export const setHideTopicBar = (v: boolean) => { _hideTopicBar = v }
+export const getHideTopicBar = () => _hideTopicBar
 
 export const api = {
   sections:       ()             => get<{ sections: Section[] }>('/api/sections'),
