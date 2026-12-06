@@ -297,13 +297,14 @@ export interface Compete {
 
 export interface ChatReaction { emoji: string; count: number; mine: boolean }
 export interface ChatMsg {
+  game?: { g: number; kind: string } | null
   id: number
   user_id: number
   name: string
   username: string
   avatar: string
   mine: boolean
-  type: 'text' | 'photo' | 'video' | 'voice' | 'gif' | 'sticker' | 'round' | 'file' | 'poll'
+  type: 'text' | 'photo' | 'video' | 'voice' | 'gif' | 'sticker' | 'round' | 'file' | 'poll' | 'game'
   fname?: string
   album?: string
   fwd_name?: string
@@ -394,6 +395,8 @@ export const api = {
   chat:           (after?: number) => get<ChatResp>(`/api/chat?topic=${_chatTopic}${after ? `&after=${after}` : ''}`),
   chatRecheck:    ()             => get<ChatResp>(`/api/chat?recheck=1&topic=${_chatTopic}`),
   chatTopics:     ()             => get<{ topics: ChatTopic[] }>('/api/chat/topics'),
+  chatGame:       (gid: number)  => get<{ game: any }>(`/api/chat/game/${gid}`),
+  chatGameAct:    (gid: number, action: string, value?: string | number) => post<{ ok: boolean; error?: string | null; toast?: string | null; game: any }>(`/api/chat/game/${gid}`, { action, value }),
   chatReport:     (id: number)   => post<{ ok?: boolean; hidden?: boolean }>(`/api/chat/${id}/report`),
   chatAdminReports: ()           => get<{ reports: ChatReport[]; mutes: ChatMute[]; filter_mat: boolean }>('/api/chat/admin/reports'),
   chatAdminReport: (id: number, action: 'dismiss' | 'delete') => post<{ ok?: boolean }>(`/api/chat/admin/reports/${id}`, { action }),

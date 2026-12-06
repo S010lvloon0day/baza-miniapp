@@ -9,6 +9,7 @@ import MediaViewer, { type ViewItem } from './chat/MediaViewer'
 import { PollMsg, PollComposer } from './chat/Poll'
 import MediaGallery, { downloadFile } from './chat/MediaGallery'
 import Icon from '../components/Icon'
+import GameCard, { CmdHints } from './chat/GameCard'
 import LogoTile from '../components/LogoTile'
 import PremiumBadge from '../components/PremiumBadge'
 import { EMOJI_CATS, EMOJI_CDN, EMOJI_SEQ, codeToChar, emojiUrl } from '../utils/emojiData'
@@ -190,7 +191,7 @@ function InlineEmoji({ kind, eref, size }: { kind: string; eref: string; size: n
 
 /** В превью (ответы/закреп) эмодзи-токены заменяем на 🙂, чтобы не светить код. */
 function attachLabel(m: ChatMsg) {
-  return ({ round: 'Видеосообщение', voice: 'Голосовое', video: 'Видео', photo: 'Фото', gif: 'GIF', sticker: 'Стикер' } as Record<string, string>)[m.type] || 'Вложение'
+  return ({ round: 'Видеосообщение', voice: 'Голосовое', video: 'Видео', photo: 'Фото', gif: 'GIF', sticker: 'Стикер', game: 'Игра' } as Record<string, string>)[m.type] || 'Вложение'
 }
 
 /** Видеокружок: тап — играть со звуком / пауза, долгое нажатие — меню. */
@@ -868,6 +869,7 @@ function Bubble({ m, prev, next, quoted, onAction, onReact, onProfile, onMedia, 
               {m.type === 'voice' && src && <VoiceMsg url={src} mine={mine} id={m.id} name={m.name} bind={tapMedia(bubbleTap)} />}
               {m.type === 'file' && src && <FileCard m={m} mine={mine} bind={tapMedia} />}
               {m.type === 'poll' && m.poll && <PollMsg m={m} mine={mine} onUpdate={ctx.pollUpdate} />}
+              {m.type === 'game' && m.game && <GameCard gid={m.game.g} />}
               {/* на медиа без подписи — время поверх картинки в тёмной плашке */}
               {onlyMedia && (m.type === 'photo' || m.type === 'gif' || m.type === 'video') && (
                 <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full flex items-center" style={{ background: 'rgba(0,0,0,.5)' }}><MsgMeta m={m} light /></span>
@@ -2478,6 +2480,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
                 <Icon name="attach" size={23} style={{ transform: 'rotate(40deg)' }} />
               </button>
               <div className="flex-1 relative min-w-0 px-1">
+                {text.startsWith('/') && !/\s/.test(text.trim()) && text.trim().length < 24 && <CmdHints q={text.trim()} onPick={(c) => setComposer(c + ' ')} />}
                 {!text && <div className="absolute left-1 top-[12px] text-[16px] text-[#7C808A] pointer-events-none select-none">Сообщение…</div>}
                 <div ref={taRef} contentEditable suppressContentEditableWarning
                   onInput={onEditorInput}
