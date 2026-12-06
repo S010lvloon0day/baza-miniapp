@@ -11,7 +11,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const CompetePage = lazy(() => import('./pages/CompetePage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const GiveawayPage = lazy(() => import('./pages/GiveawayPage'))
-const MaskGamePage = lazy(() => import('./pages/mask/MaskGamePage'))
+const GamesPage = lazy(() => import('./pages/mask/GamesPage'))
 const SubmitPage = lazy(() => import('./pages/SubmitPage'))
 const SkladPage = lazy(() => import('./pages/SkladPage'))
 const TempMailPage = lazy(() => import('./pages/TempMailPage'))
@@ -370,7 +370,7 @@ export default function App() {
     }
     if (top?.type === 'mask') {
       if (!maskVisible) return null
-      return <Suspense fallback={null}><MaskGamePage pvpCode={deepLink.pvp} /></Suspense>
+      return <Suspense fallback={null}><GamesPage pvpCode={deepLink.pvp} /></Suspense>
     }
     if (top?.type === 'courses') {
       return <CoursesListPage sectionId={top.section.id} onOpen={openCourse} />
@@ -429,7 +429,7 @@ export default function App() {
       return <Header showBack fullscreen={fs} onToggleFullscreen={fsSupported ? toggleFullscreen : undefined} onBack={goBack} title="Поиск курсов" />
     }
     if (top.type === 'mask') {
-      return <Header showBack fullscreen={fs} onToggleFullscreen={fsSupported ? toggleFullscreen : undefined} onBack={goBack} title="Сними маску" />
+      return <Header showBack fullscreen={fs} onToggleFullscreen={fsSupported ? toggleFullscreen : undefined} onBack={goBack} title="Игры" />
     }
     if (top.type === 'courses') {
       const sid = top.section.id
