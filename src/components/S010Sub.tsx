@@ -12,14 +12,14 @@ const GETS: [string, string[]][] = [
 export default function S010Sub({ innerRef, premium }: { innerRef?: Ref<HTMLDivElement>; premium: boolean }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const buy = async () => {
+  const buy = async (product = 's010.pass') => {
     if (busy) return
     setBusy(true); setErr('')
     try { tg?.HapticFeedback?.impactOccurred?.('light') } catch { /* */ }
     try {
       const r = await fetch(HUB + '/api/pay/link', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Init-Data': tg?.initData || '' },
-        body: JSON.stringify({ product: 's010.pass' }),
+        body: JSON.stringify({ product }),
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok || !j.url) throw new Error(j.detail || 'link')
@@ -46,9 +46,11 @@ export default function S010Sub({ innerRef, premium }: { innerRef?: Ref<HTMLDivE
             </div>
           ))}
         </div>
-        <button onClick={buy} disabled={busy} className="btn-gold gold-metal sheen w-full mt-5 disabled:opacity-60">
-          {busy ? 'Открываем…' : premium ? 'Продлить подписку' : 'Оформить подписку'}
+        <button onClick={() => buy()} disabled={busy} className="btn-gold gold-metal sheen w-full mt-5 disabled:opacity-60">
+          {busy ? 'Открываем…' : premium ? 'Продлить подписку S010' : 'Оформить подписку S010'}
         </button>
+        <button onClick={() => buy('bay.premium')} disabled={busy} className="w-full mt-2 h-11 rounded-[14px] text-[14px] font-semibold disabled:opacity-60"
+          style={{ background: 'rgba(255,255,255,.06)', color: '#E9C987' }}>Только Пиратская бухта</button>
         <div className="text-[12px] text-gray text-center mt-2.5 leading-snug">Тарифы и оплата откроются на странице S010. После оплаты доступ появится здесь сам.</div>
         {err && <div className="text-[12.5px] text-center mt-2" style={{ color: '#FF9A9A' }}>{err}</div>}
       </div>
