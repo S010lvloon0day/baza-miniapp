@@ -2033,7 +2033,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
         <div>
           <div className="font-display font-semibold text-[18px] text-fg">Чат для подписчиков канала</div>
           <div className="text-[14px] text-gray mt-2 leading-relaxed max-w-[290px]">
-            Подпишитесь на канал базы, чтобы читать и писать в общем чате. После подписки нажмите «Я подписался».
+            Подпишитесь на канал S010, чтобы читать и писать в общем чате. После подписки нажмите «Я подписался».
           </div>
         </div>
         {handle && (
