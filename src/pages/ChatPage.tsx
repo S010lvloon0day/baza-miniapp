@@ -797,6 +797,16 @@ function Bubble({ m, prev, next, quoted, onAction, onReact, onProfile, onMedia, 
           {selected && <Icon name="check" size={12} strokeWidth={2.8} />}
         </span>
       )}
+      {!selectMode && !m.deleted && !(m as any).pending && (
+        <div className={`hbar absolute top-0 z-10 items-center gap-0.5 p-0.5 rounded-full ${mine ? 'left-3' : 'right-3'}`}
+          style={{ background: 'rgba(22,24,30,.92)', boxShadow: '0 4px 14px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.1)' }} onClick={e => e.stopPropagation()}>
+          <button title="Ответить" aria-label="Ответить" onClick={() => onReply(m)} className="w-8 h-8 rounded-full grid place-items-center text-gray"><Icon name="reply" size={16} /></button>
+          <button title="Нравится" aria-label="Нравится" onClick={() => onReact(m.id, '\u2764\ufe0f')} className="w-8 h-8 rounded-full grid place-items-center text-gray">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+          <button title="Ещё" aria-label="Ещё" onClick={() => onAction(m)} className="w-8 h-8 rounded-full grid place-items-center text-gray">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+        </div>
+      )}
       {mine ? null : (tail ? <Avatar name={m.name} src={api.chatAvatarUrl(m.user_id)} anim={m.anim} onClick={() => onProfile(m.user_id)} /> : <div className="w-[32px] shrink-0" />)}
       <div onContextMenu={(e) => { e.preventDefault(); if (!selectMode) onAction(m) }}
         className={`max-w-[82%] sm:max-w-[70%] min-w-0 ${mine ? 'items-end' : 'items-start'} flex flex-col`}>
@@ -2211,7 +2221,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
         </div>
       )}
 
-      <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto overflow-x-hidden pt-2" style={{ overscrollBehavior: 'contain', background: chatWall(topic), opacity: ready ? 1 : 0, transition: 'opacity .12s', paddingBottom: dockH + 12 }}>
+      <div ref={scrollRef} onScroll={onScroll} className="chat-scroll flex-1 overflow-y-auto overflow-x-hidden pt-2" style={{ overscrollBehavior: 'contain', background: chatWall(topic), opacity: ready ? 1 : 0, transition: 'opacity .12s', paddingBottom: dockH + 12 }}>
         {msgs.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-[14px] text-gray px-8 text-center">
             <span className="tile-violet w-14 h-14 rounded-[18px]"><Icon name="chat" size={26} accent="#fff" /></span>
@@ -2242,7 +2252,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
       </div>
 
       {/* плавающая нижняя панель: листы + стеклянная капсула ввода */}
-      <div ref={dockRef} className={`absolute left-0 right-0 bottom-0 ${rec && recKind === 'round' ? 'z-[60]' : 'z-20'} px-2.5 flex flex-col pointer-events-none [&>*]:pointer-events-auto`}
+      <div ref={dockRef} className={`chat-dock absolute left-0 right-0 bottom-0 ${rec && recKind === 'round' ? 'z-[60]' : 'z-20'} px-2.5 flex flex-col pointer-events-none [&>*]:pointer-events-auto`}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom,0px) + 12px + var(--navh, 0px))' }}>
         <AnimatePresence>
           {typing.length > 0 && !searchOpen && (

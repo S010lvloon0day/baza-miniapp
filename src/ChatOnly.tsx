@@ -24,7 +24,13 @@ export default function ChatOnly() {
     try { tg?.ready?.(); tg?.expand?.() } catch { /* */ }
     tg?.BackButton?.show?.()
     tg?.BackButton?.onClick?.(exit)
-    return () => tg?.BackButton?.offClick?.(exit)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'F11') return
+      e.preventDefault()
+      try { if (tg?.isFullscreen) tg.exitFullscreen(); else tg?.requestFullscreen?.() } catch { /* */ }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => { tg?.BackButton?.offClick?.(exit); window.removeEventListener('keydown', onKey) }
   }, [])
   return (
     <Suspense fallback={null}>
