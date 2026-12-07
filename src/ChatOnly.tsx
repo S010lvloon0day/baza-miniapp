@@ -14,7 +14,11 @@ setHideTopicBar(true)
 const ret = sp.get('ret') || ''
 const RET_OK = /^https:\/\/(bazabot|hub)\.s010lvloon\.com\//.test(ret)
 
+// embed=1 — чат открыт поверх S010 (в рамке внутри хаба): «назад» просто закрывает рамку
+const EMBED = sp.get('embed') === '1' && window.parent !== window
+
 function exit() {
+  if (EMBED) { window.parent.postMessage({ s010: 'chat_close' }, location.origin); return }
   if (RET_OK) location.replace(ret)
   else tg?.close?.()
 }
