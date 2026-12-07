@@ -10,6 +10,7 @@ import PremiumBadge from '../components/PremiumBadge'
 import LevelMark from '../components/LevelMark'
 import { PopularBlock } from '../components/Popular'
 import Globe from '../components/Globe'
+import EcoStrip from '../components/EcoStrip'
 import SectionArt, { POSTER_PAL, assignArts, artColors, artIndexFor } from '../components/SectionArt'
 import type { ProgressData } from '../api/client'
 import { sklad } from '../api/sklad'
@@ -567,6 +568,9 @@ export default function HomePage({ onSection, onMaterial, onTabCats, onCompete, 
             </div>
           </section>
         )}
+
+        {/* Другие сервисы экосистемы */}
+        <EcoStrip />
 
         {/* Игра «Сними маску» */}
         {onMask && <MaskCard onOpen={onMask} />}
