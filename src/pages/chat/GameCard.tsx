@@ -1,9 +1,10 @@
 /* Игры и вызовы в чате: дуэль EZ English, бой «Сними маску», шахматы. Состояние — /api/chat/game/{id}. */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { api } from '../../api/client'
 
 const tg = (window as any).Telegram?.WebApp
+const FightGame = lazy(() => import('../mask/FightGame'))
 const VIOLET = '#8A78FF'
 const btn = 'h-9 px-3.5 rounded-full text-[13.5px] font-semibold active:opacity-80 disabled:opacity-40'
 
@@ -63,22 +64,21 @@ export default function GameCard({ gid }: { gid: number }) {
     } catch { say('Нет связи, попробуй ещё раз') }
     setBusy(false)
   }
-  const [fallback, setFallback] = useState('')
-  // запуск игры как в Telegram: openTelegramLink; если клиент не отреагировал — даём прямую ссылку (тап по t.me Telegram перехватывает сам)
-  const open = (url: string) => {
-    let left = false
-    const mark = () => { left = true }
-    document.addEventListener('visibilitychange', mark, { once: true }); window.addEventListener('pagehide', mark, { once: true })
+  const open = (url: string) => { if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank') }
+  // бой «Сними маску» запускается прямо здесь, поверх чата — без перехода в другое приложение
+  const [pvp, setPvp] = useState<string | null>(null)
+  const play = (url: string) => {
+    const m = url.match(/startapp=(pvpw?)_([A-Za-z0-9]+)/)
+    if (!m) return open(url)
     try { tg?.HapticFeedback?.impactOccurred?.('medium') } catch { /* */ }
-    try { if (tg?.openTelegramLink) tg.openTelegramLink(url); else { location.href = url; return } } catch { location.href = url; return }
-    window.setTimeout(() => { if (!left && document.visibilityState === 'visible') setFallback(url) }, 1400)
+    setPvp((m[1] === 'pvpw' ? 'w_' : '') + m[2])
   }
 
   if (!g) return <div className="px-3 py-3 text-[13px] text-gray" style={{ minWidth: 220 }}>Загрузка игры…</div>
   return (
     <div className="px-3 pt-2.5 pb-2" style={{ width: 'min(78vw, 320px)' }} onClick={e => e.stopPropagation()}>
       {g.kind === 'duel' && <Duel g={g} act={act} busy={busy} />}
-      {g.kind === 'fight' && <Fight g={g} open={open} />}
+      {g.kind === 'fight' && <Fight g={g} open={play} />}
       {g.kind === 'chess' && <Chess g={g} act={act} busy={busy} sel={sel} setSel={setSel} />}
       {g.kind === 'chess' && g.status !== 'done' && (
         <button onClick={() => setFull(true)} className={btn + ' w-full mt-2'} style={{ background: 'rgba(138,120,255,.16)', color: '#E2DCFF' }}>Открыть доску на весь экран</button>
@@ -94,8 +94,11 @@ export default function GameCard({ gid }: { gid: number }) {
           </div>
           {note && <div className="pb-4 text-[13px] text-center" style={{ color: '#E2DCFF' }}>{note}</div>}
         </div>, document.body)}
-      {fallback && <a href={fallback} target="_top" onClick={() => setFallback('')} className="mt-2 block text-center text-[13px] font-semibold underline underline-offset-2" style={{ color: '#B9A8FF' }}>Игра не открылась? Нажми здесь</a>}
       {note && <div className="mt-2 text-[12.5px] text-center" style={{ color: '#E2DCFF' }}>{note}</div>}
+      {pvp && createPortal(
+        <Suspense fallback={<div className="fixed inset-0 z-[98] grid place-items-center text-[14px] text-gray" style={{ background: '#07080A' }}>Загружаю бой…</div>}>
+          <FightGame key={pvp} pvp={pvp.replace(/^w_/, '')} watch={pvp.startsWith('w_')} onClose={() => { setPvp(null); load() }} />
+        </Suspense>, document.body)}
     </div>
   )
 }
