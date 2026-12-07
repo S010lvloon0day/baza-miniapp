@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-puJCFw5Z.js";import{t}from"./BazaMark-eLvklbF7.js";var n=e();function r({size:e=40}){return(0,n.jsx)(`span`,{className:`logo-tile`,style:{width:e,height:e,borderRadius:Math.round(e*.34)},children:(0,n.jsx)(t,{size:Math.round(e*.6),animate:!0})})}export{r as t};
