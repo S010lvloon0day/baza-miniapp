@@ -63,7 +63,16 @@ export default function GameCard({ gid }: { gid: number }) {
     } catch { say('Нет связи, попробуй ещё раз') }
     setBusy(false)
   }
-  const open = (url: string) => { if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank') }
+  const [fallback, setFallback] = useState('')
+  // запуск игры как в Telegram: openTelegramLink; если клиент не отреагировал — даём прямую ссылку (тап по t.me Telegram перехватывает сам)
+  const open = (url: string) => {
+    let left = false
+    const mark = () => { left = true }
+    document.addEventListener('visibilitychange', mark, { once: true }); window.addEventListener('pagehide', mark, { once: true })
+    try { tg?.HapticFeedback?.impactOccurred?.('medium') } catch { /* */ }
+    try { if (tg?.openTelegramLink) tg.openTelegramLink(url); else { location.href = url; return } } catch { location.href = url; return }
+    window.setTimeout(() => { if (!left && document.visibilityState === 'visible') setFallback(url) }, 1400)
+  }
 
   if (!g) return <div className="px-3 py-3 text-[13px] text-gray" style={{ minWidth: 220 }}>Загрузка игры…</div>
   return (
@@ -85,6 +94,7 @@ export default function GameCard({ gid }: { gid: number }) {
           </div>
           {note && <div className="pb-4 text-[13px] text-center" style={{ color: '#E2DCFF' }}>{note}</div>}
         </div>, document.body)}
+      {fallback && <a href={fallback} target="_top" onClick={() => setFallback('')} className="mt-2 block text-center text-[13px] font-semibold underline underline-offset-2" style={{ color: '#B9A8FF' }}>Игра не открылась? Нажми здесь</a>}
       {note && <div className="mt-2 text-[12.5px] text-center" style={{ color: '#E2DCFF' }}>{note}</div>}
     </div>
   )
