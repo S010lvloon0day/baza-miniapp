@@ -6,8 +6,11 @@ import type { UsdtInvoice } from '../api/client'
 import Icon from '../components/Icon'
 import BazaMark from '../components/BazaMark'
 import PremiumBadge from '../components/PremiumBadge'
+import S010Sub from '../components/S010Sub'
 
 const tg = (window as any).Telegram?.WebApp
+// оплата Premium внутри Бухты выключена: продаётся подписка S010 (страница оплаты хаба)
+const IN_APP_PAY: boolean = false
 
 interface Props {
   scrollToPlans?: boolean
@@ -421,13 +424,13 @@ export default function ProfilePage({ scrollToPlans, onScrolled, onCompete }: Pr
             <span className="text-[12.5px] text-[#FF9A9A]">Premium закончился {fmtUntil(prof.premium_until)}</span>
             <button onClick={() => plansRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
               className="h-9 px-4 rounded-full text-[13px] font-semibold flex items-center gap-1.5 pcta">
-              <Icon name="crown" size={14} accent="current" /> Продлить Premium
+              <Icon name="crown" size={14} accent="current" /> Продлить подписку
             </button>
           </div>
         ) : cfg.plans.length > 0 && (
           <button onClick={() => plansRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             className="mt-3 h-9 px-4 rounded-full text-[13px] font-semibold flex items-center gap-1.5 pcta">
-            <Icon name="crown" size={14} accent="current" /> Оформить Premium
+            <Icon name="crown" size={14} accent="current" /> Оформить подписку S010
           </button>
         )}
       </div>
@@ -437,7 +440,7 @@ export default function ProfilePage({ scrollToPlans, onScrolled, onCompete }: Pr
       {premium && <ReferralCard />}
 
       {/* Тарифы — как экран Premium в прототипе */}
-      {cfg.plans.length > 0 && (
+      {IN_APP_PAY ? (cfg.plans.length > 0 && (
         <div ref={plansRef} className="scroll-mt-4 px-4 mt-6 flex flex-col gap-4">
           <div className="pcard anim-up">
             <i className="pcard-sheen" />
@@ -510,7 +513,7 @@ export default function ProfilePage({ scrollToPlans, onScrolled, onCompete }: Pr
             <div className="px-3.5 py-3 rounded-[14px] text-[13px] leading-snug bg-white/[.05] border border-white/[.08] text-fg/85">{msg}</div>
           )}
         </div>
-      )}
+      )) : <S010Sub innerRef={plansRef} premium={!!premium} />}
 
       {!premium && <ReferralCard />}
 
