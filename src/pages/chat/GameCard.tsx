@@ -71,7 +71,15 @@ export default function GameCard({ gid }: { gid: number }) {
     const m = url.match(/startapp=(pvpw?)_([A-Za-z0-9]+)/)
     if (!m) return open(url)
     try { tg?.HapticFeedback?.impactOccurred?.('medium') } catch { /* */ }
+    wasFs.current = !!tg?.isFullscreen
     setPvp((m[1] === 'pvpw' ? 'w_' : '') + m[2])
+  }
+  const wasFs = useRef(false)
+  // after the fight: back to portrait and to the window mode the chat had before
+  const endFight = () => {
+    setPvp(null); load()
+    const restore = () => { try { tg?.unlockOrientation?.(); if (!wasFs.current) tg?.exitFullscreen?.(); tg?.enableVerticalSwipes?.() } catch { /* */ } }
+    restore(); window.setTimeout(restore, 350); window.setTimeout(restore, 1200)
   }
 
   if (!g) return <div className="px-3 py-3 text-[13px] text-gray" style={{ minWidth: 220 }}>Загрузка игры…</div>
@@ -97,7 +105,7 @@ export default function GameCard({ gid }: { gid: number }) {
       {note && <div className="mt-2 text-[12.5px] text-center" style={{ color: '#E2DCFF' }}>{note}</div>}
       {pvp && createPortal(
         <Suspense fallback={<div className="fixed inset-0 z-[98] grid place-items-center text-[14px] text-gray" style={{ background: '#07080A' }}>Загружаю бой…</div>}>
-          <FightGame key={pvp} pvp={pvp.replace(/^w_/, '')} watch={pvp.startsWith('w_')} onClose={() => { setPvp(null); load() }} />
+          <FightGame key={pvp} pvp={pvp.replace(/^w_/, '')} watch={pvp.startsWith('w_')} onClose={endFight} />
         </Suspense>, document.body)}
     </div>
   )
