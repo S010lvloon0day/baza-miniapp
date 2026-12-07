@@ -10,6 +10,8 @@ import { PollMsg, PollComposer } from './chat/Poll'
 import MediaGallery, { downloadFile } from './chat/MediaGallery'
 import Icon from '../components/Icon'
 import GameCard, { CmdHints } from './chat/GameCard'
+import { INLINE_BOTS, BotRow, InlinePanel, type InlineBot } from './chat/inline'
+import { chatWall } from './chat/themes'
 import LogoTile from '../components/LogoTile'
 import PremiumBadge from '../components/PremiumBadge'
 import { EMOJI_CATS, EMOJI_CDN, EMOJI_SEQ, codeToChar, emojiUrl } from '../utils/emojiData'
@@ -80,7 +82,7 @@ const BUB_OUT = 'linear-gradient(120deg,#2F6BFF,#7A4DFF 60%,#B04BFF)'          /
 const BUB_SHADOW = 'inset 0 0 0 1px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.08), 0 4px 14px rgba(0,0,0,.35)'
 const BUB_SHADOW_OUT = 'inset 0 1px 0 rgba(255,255,255,.12)'
 // обои ленты: мягкий фиолетовый и изумрудный свет + едва заметный узор фирменных ромбов
-const WALL = [
+export const WALL = [
   'radial-gradient(70% 40% at 100% 10%, rgba(118,87,255,.14), transparent 70%)',
   'radial-gradient(60% 40% at 0% 70%, rgba(138,120,255,.08), transparent 70%)',
   `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 22l4 4-4 4-4-4z' fill='%23ffffff' fill-opacity='.035'/%3E%3C/svg%3E")`,
@@ -260,9 +262,13 @@ function renderText(text: string, big = false) {
   }
   const pushText = (s: string) => {
     if (!s) return
-    s.split(/(@[A-Za-z0-9_]{3,32})/g).forEach((p) => {
+    s.split(/(@[A-Za-z0-9_]{3,32}|\/(?:chessstop|chess|fight|duelstop|duel|help|games)(?:@[A-Za-z0-9_]{3,32})?)/g).forEach((p) => {
       if (!p) return
-      if (p.startsWith('@')) out.push(<span key={key++} className="font-semibold" style={{ color: VIOLET }}>{p}</span>)
+      if (p.startsWith('/')) out.push(<span key={key++} role="button" className="font-semibold cursor-pointer" style={{ color: VIOLET }}
+        onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('s010-cmd', { detail: p })) }}>{p}</span>)
+      else if (p.startsWith('@') && (/bot$/i.test(p) || INLINE_BOTS.some(b => '@' + b.u === p.toLowerCase()))) out.push(<span key={key++} role="button" className="font-semibold cursor-pointer" style={{ color: VIOLET }}
+        onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('s010-at', { detail: p.slice(1) })) }}>{p}</span>)
+      else if (p.startsWith('@')) out.push(<span key={key++} className="font-semibold" style={{ color: VIOLET }}>{p}</span>)
       else pushPlain(p)
     })
   }
@@ -1291,6 +1297,22 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
   // синхронизация rich-поля: читаем контент редактора в text (с токенами эмодзи)
   const refreshFromEditor = () => { const el = taRef.current; if (el) setText(serializeEditor(el)) }
   const setComposer = (t: string) => { setText(t); const el = taRef.current; if (el) fillEditor(el, t) }
+  // инлайн-боты: «@» в начале — список ботов, «@gif запрос» — результаты над полем ввода
+  const botHits = useMemo(() => { const m = text.match(/^@([A-Za-z]{0,10})$/); return m ? INLINE_BOTS.filter(b => b.u.startsWith(m[1].toLowerCase())) : [] }, [text])
+  const inlQ = useMemo(() => {
+    const m = text.match(/^@([A-Za-z]+)[\s\u00a0]([\s\S]*)$/)
+    const b = m ? INLINE_BOTS.find(x => x.u === m[1].toLowerCase()) : undefined
+    return b ? { bot: b, q: m![2] } : null
+  }, [text])
+  const inlFirst = useRef<(() => void) | null>(null)
+  const pickBot = (b: InlineBot) => {
+    setMention(null); setComposer('@' + b.u + ' ')
+    window.setTimeout(() => {
+      const el = taRef.current; if (!el) return
+      el.focus(); const rg = document.createRange(); rg.selectNodeContents(el); rg.collapse(false)
+      const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(rg)
+    }, 0)
+  }
   // черновик для каждой темы: сохраняем при вводе, подставляем при переключении
   const draftTopic = useRef<string | null>(null)
   useEffect(() => {
@@ -1385,7 +1407,32 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
     } catch { /* следующий опрос подтянет */ }
   }
 
+  const sendCmd = async (c: string) => {
+    const replyId = reply?.id
+    setComposer(''); setMention(null); setReply(null)
+    try { tg?.HapticFeedback?.impactOccurred?.('light') } catch { /* */ }
+    try {
+      const r = await api.chatSend(c, replyId)
+      if (r.error) { flash(r.message || (r.error === 'slow' ? 'Не так быстро' : 'Не удалось отправить')); return }
+      atBottom.current = true
+      await syncAfterSend(); scrollToBottom(true)
+    } catch { flash('Не удалось отправить') }
+  }
+  const sendCmdRef = useRef(sendCmd); sendCmdRef.current = sendCmd
+  const pickBotRef = useRef(pickBot); pickBotRef.current = pickBot
+  useEffect(() => {
+    const onCmd = (e: Event) => sendCmdRef.current(String((e as CustomEvent).detail || ''))
+    const onAt = (e: Event) => {
+      const u = String((e as CustomEvent).detail || '')
+      const b = INLINE_BOTS.find(x => x.u === u.toLowerCase())
+      if (b) pickBotRef.current(b)
+      else { const url = 'https://t.me/' + u; try { if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank') } catch { window.open(url, '_blank') } }
+    }
+    window.addEventListener('s010-cmd', onCmd); window.addEventListener('s010-at', onAt)
+    return () => { window.removeEventListener('s010-cmd', onCmd); window.removeEventListener('s010-at', onAt) }
+  }, [])
   const send = async () => {
+    if (inlQ && !editing) { inlFirst.current?.(); return }
     const t = text.trim()
     if (!t || sending) return
 
@@ -2164,7 +2211,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
         </div>
       )}
 
-      <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto overflow-x-hidden pt-2" style={{ overscrollBehavior: 'contain', background: WALL, opacity: ready ? 1 : 0, transition: 'opacity .12s', paddingBottom: dockH + 12 }}>
+      <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto overflow-x-hidden pt-2" style={{ overscrollBehavior: 'contain', background: chatWall(topic), opacity: ready ? 1 : 0, transition: 'opacity .12s', paddingBottom: dockH + 12 }}>
         {msgs.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-[14px] text-gray px-8 text-center">
             <span className="tile-violet w-14 h-14 rounded-[18px]"><Icon name="chat" size={26} accent="#fff" /></span>
@@ -2197,6 +2244,18 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
       {/* плавающая нижняя панель: листы + стеклянная капсула ввода */}
       <div ref={dockRef} className={`absolute left-0 right-0 bottom-0 ${rec && recKind === 'round' ? 'z-[60]' : 'z-20'} px-2.5 flex flex-col pointer-events-none [&>*]:pointer-events-auto`}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom,0px) + 12px + var(--navh, 0px))' }}>
+        <AnimatePresence>
+          {typing.length > 0 && !searchOpen && (
+            <motion.div key="typing" initial={{ opacity: 0, y: 8, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: .18 }}
+              className="glass self-start mb-2 ml-1 flex items-center gap-2 pl-2 pr-3 h-8 rounded-full text-[12.5px] max-w-[80%]" style={{ background: 'rgba(16,17,21,.9)', color: VIOLET }}>
+              <span className="typing-bubble"><i /><i /><i /></span>
+              <span className="truncate">{typing.length > 1 ? `${typing.map(t => t.split('\u0001')[0]).slice(0, 2).join(', ')}${typing.length > 2 ? ` и ещё ${typing.length - 2}` : ''} печатают` : (() => {
+                const [nm, kind] = typing[0].split('\u0001')
+                return `${nm} ${({ voice: 'записывает голосовое', round: 'записывает видео', upload: 'отправляет файл' } as Record<string, string>)[kind] || 'печатает'}`
+              })()}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
         {atMeQ.length > 0 && !searchOpen && (
           <button onClick={goMention} aria-label="К упоминаниям"
             className="glass self-end relative mb-2 mr-1 w-11 h-11 rounded-full flex items-center justify-center text-[19px] font-bold active:scale-95 transition-transform" style={{ color: VIOLET }}>
@@ -2228,9 +2287,11 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
         )}
         {toast && <div className="self-center mb-2 px-3.5 py-1.5 rounded-[16px] text-[12.5px] leading-snug text-center text-fg glass max-w-[92%]">{toast}</div>}
 
-        {mention && mention.length > 0 && !stickerOpen && !attachOpen && !emojiOpen && (
+        {((mention && mention.length > 0) || botHits.length > 0) && !inlQ && !stickerOpen && !attachOpen && !emojiOpen && (
           <div className="glass rounded-[18px] mb-2 py-1.5 max-h-[248px] overflow-y-auto" style={{ background: 'rgba(16,17,21,.97)' }}>
-            {mention.map(u => (
+            {botHits.map(b => <BotRow key={'bot' + b.u} b={b} onPick={pickBot} />)}
+            {botHits.length > 0 && (mention?.length || 0) > 0 && <div className="mx-3 my-1 h-px bg-white/[.06]" />}
+            {(mention || []).map(u => (
               <button key={u.user_id} onMouseDown={e => e.preventDefault()} onClick={() => applyMention(u)}
                 className="w-full flex items-center gap-3 px-3 py-2 text-left active:bg-white/[.06]">
                 <Avatar name={u.name} src={api.chatAvatarUrl(u.user_id)} size={32} />
@@ -2480,6 +2541,7 @@ export default function ChatPage({ onBack, initialMsg, onOpenMaterial }: { onBac
                 <Icon name="attach" size={23} style={{ transform: 'rotate(40deg)' }} />
               </button>
               <div className="flex-1 relative min-w-0 px-1">
+                {inlQ && !editing && <InlinePanel bot={inlQ.bot} q={inlQ.q} reply={reply?.name} firstRef={inlFirst} onCmd={sendCmd} onGif={(u) => { setComposer(''); sendGif(u) }} />}
                 {text.startsWith('/') && !/\s/.test(text.trim()) && text.trim().length < 24 && <CmdHints q={text.trim()} onPick={(c) => setComposer(c + ' ')} />}
                 {!text && <div className="absolute left-1 top-[12px] text-[16px] text-[#7C808A] pointer-events-none select-none">Сообщение…</div>}
                 <div ref={taRef} contentEditable suppressContentEditableWarning

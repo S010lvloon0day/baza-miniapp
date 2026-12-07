@@ -1,5 +1,6 @@
 /* Игры и вызовы в чате: дуэль EZ English, бой «Сними маску», шахматы. Состояние — /api/chat/game/{id}. */
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { api } from '../../api/client'
 
 const tg = (window as any).Telegram?.WebApp
@@ -37,6 +38,7 @@ export default function GameCard({ gid }: { gid: number }) {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [sel, setSel] = useState<string | null>(null)
+  const [full, setFull] = useState(false)
   const active = useRef(true)
   const noteT = useRef(0)
 
@@ -69,6 +71,20 @@ export default function GameCard({ gid }: { gid: number }) {
       {g.kind === 'duel' && <Duel g={g} act={act} busy={busy} />}
       {g.kind === 'fight' && <Fight g={g} open={open} />}
       {g.kind === 'chess' && <Chess g={g} act={act} busy={busy} sel={sel} setSel={setSel} />}
+      {g.kind === 'chess' && g.status !== 'done' && (
+        <button onClick={() => setFull(true)} className={btn + ' w-full mt-2'} style={{ background: 'rgba(138,120,255,.16)', color: '#E2DCFF' }}>Открыть доску на весь экран</button>
+      )}
+      {full && g.kind === 'chess' && createPortal(
+        <div className="fixed inset-0 z-[97] flex flex-col" style={{ background: '#0B0B10', paddingTop: 'env(safe-area-inset-top,0px)', paddingBottom: 'env(safe-area-inset-bottom,0px)' }}>
+          <div className="flex items-center justify-between px-4 h-14 shrink-0">
+            <div className="text-[16px] font-bold text-fg">Шахматы</div>
+            <button onClick={() => setFull(false)} className="h-9 px-4 rounded-full text-[14px] font-semibold" style={{ background: 'rgba(255,255,255,.08)', color: '#E2DCFF' }}>Свернуть</button>
+          </div>
+          <div className="flex-1 flex items-center justify-center px-3 pb-4 overflow-y-auto">
+            <div style={{ width: 'min(100%, 62vh)' }}><Chess g={g} act={act} busy={busy} sel={sel} setSel={setSel} big /></div>
+          </div>
+          {note && <div className="pb-4 text-[13px] text-center" style={{ color: '#E2DCFF' }}>{note}</div>}
+        </div>, document.body)}
       {note && <div className="mt-2 text-[12.5px] text-center" style={{ color: '#E2DCFF' }}>{note}</div>}
     </div>
   )
@@ -159,7 +175,7 @@ function boardOf(fen: string): (string | null)[][] {
   })
 }
 
-function Chess({ g, act, busy, sel, setSel }: { g: any; act: (a: string, v?: any) => void; busy: boolean; sel: string | null; setSel: (s: string | null) => void }) {
+function Chess({ g, act, busy, sel, setSel, big }: { g: any; act: (a: string, v?: any) => void; busy: boolean; sel: string | null; setSel: (s: string | null) => void; big?: boolean }) {
   const rows = boardOf(g.fen)
   const flip = g.me === 'b'
   const files = 'abcdefgh'
@@ -188,7 +204,7 @@ function Chess({ g, act, busy, sel, setSel }: { g: any; act: (a: string, v?: any
           return (
             <button key={sq} onClick={() => tap(sq, p)} className="relative grid place-items-center"
               style={{ background: isSel ? '#B9A6FF' : isLast ? (light ? '#E8D98A' : '#BCA94F') : (light ? '#E9E3D3' : '#8C7BB8'), aspectRatio: '1 / 1' }}>
-              {p && <span style={{ fontSize: 'min(7.4vw, 30px)', lineHeight: 1, color: p === p.toUpperCase() ? '#FFFFFF' : '#15151A',
+              {p && <span style={{ fontSize: big ? 'min(10.5vw, 6.6vh)' : 'min(7.4vw, 30px)', lineHeight: 1, color: p === p.toUpperCase() ? '#FFFFFF' : '#15151A',
                 textShadow: p === p.toUpperCase() ? '0 0 2px #000, 0 1px 1px #000' : '0 0 1px rgba(255,255,255,.5)' }}>{GLYPH[p.toLowerCase()]}{'︎'}</span>}
               {isT && <span className="absolute rounded-full" style={{ width: p ? '86%' : '30%', height: p ? '86%' : '30%', border: p ? '3px solid rgba(60,40,140,.55)' : 'none', background: p ? 'transparent' : 'rgba(60,40,140,.45)' }} />}
             </button>
