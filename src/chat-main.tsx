@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import ChatOnly from './ChatOnly'
+import './pages/ChatPage'   // экран чата и всё нужное ему — в первой волне загрузки (modulepreload)
 import ErrorBoundary from './components/ErrorBoundary'
 
 try {
@@ -10,7 +11,6 @@ try {
   tg?.setHeaderColor?.('#07080A'); tg?.setBackgroundColor?.('#07080A'); tg?.setBottomBarColor?.('#07080A')
 } catch { /* старый клиент */ }
 
-import('./pages/ChatPage')   // сразу качаем экран чата параллельно с запуском React
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary><ChatOnly /></ErrorBoundary>
