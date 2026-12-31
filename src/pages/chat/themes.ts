@@ -57,7 +57,7 @@ const T: Record<string, Theme> = {
   kino: { base: '#0A0607', g1: 'rgba(229,72,77,.15)', g2: 'rgba(255,170,60,.08)', accent: '#FF9A7A', icons: ['film', 'clapper', 'popcorn', 'ticket', 'star', 'camera'] },
   english: { base: '#05070D', g1: 'rgba(70,130,255,.16)', g2: 'rgba(90,200,255,.08)', accent: '#8EC2FF', icons: ['book', 'letterA', 'quote', 'cap', 'pencil', 'chat'] },
   mail: { base: '#050A0B', g1: 'rgba(40,190,210,.14)', g2: 'rgba(120,150,255,.08)', accent: '#7FE0F0', icons: ['envelope', 'at', 'plane', 'stamp', 'inbox', 'chat'] },
-  sport: { base: '#050B08', g1: 'rgba(23,229,132,.13)', g2: 'rgba(120,220,170,.07)', accent: '#6FE8B0', icons: ['dumb', 'timer', 'pulse', 'kettle', 'bolt', 'chat'] },
+  sport: { base: '#0A0607', g1: 'rgba(230,30,42,.15)', g2: 'rgba(255,90,96,.06)', accent: '#FF8A8F', icons: ['dumb', 'timer', 'pulse', 'kettle', 'bolt', 'chat'] },
   escrow: { base: '#050A07', g1: 'rgba(46,190,120,.14)', g2: 'rgba(230,190,90,.08)', accent: '#7FE3B0', icons: ['shield', 'lock', 'coin', 'key', 'doc', 'scale'] },
 }
 
