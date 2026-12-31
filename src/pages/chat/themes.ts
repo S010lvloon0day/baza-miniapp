@@ -9,6 +9,11 @@ const I: Record<string, string> = {
   bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
   node: 'M3 12h6M15 12h6M12 3v6M12 15v6M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
   chat: 'M4 5h16v11H10l-4 4v-4H4z',
+  // Спорт
+  dumb: 'M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10',
+  timer: 'M12 6a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 10v4l3 2M9 2h6M12 2v4',
+  pulse: 'M2 12h5l2-6 4 12 3-8 1 2h5',
+  kettle: 'M9 9L8 5h8l-1 4M7 21h10c2-2 3-4 3-6a8 6.5 0 0 0-16 0c0 2 1 4 3 6z',
   // Пиратская бухта
   anchor: 'M10 4.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 6.5V21M8 10h8M4 13c0 4.5 3.6 8 8 8s8-3.5 8-8M2.5 14.5L4 13l1.5 1.5M18.5 14.5L20 13l1.5 1.5',
   wave: 'M2 10c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1',
@@ -52,10 +57,11 @@ const T: Record<string, Theme> = {
   kino: { base: '#0A0607', g1: 'rgba(229,72,77,.15)', g2: 'rgba(255,170,60,.08)', accent: '#FF9A7A', icons: ['film', 'clapper', 'popcorn', 'ticket', 'star', 'camera'] },
   english: { base: '#05070D', g1: 'rgba(70,130,255,.16)', g2: 'rgba(90,200,255,.08)', accent: '#8EC2FF', icons: ['book', 'letterA', 'quote', 'cap', 'pencil', 'chat'] },
   mail: { base: '#050A0B', g1: 'rgba(40,190,210,.14)', g2: 'rgba(120,150,255,.08)', accent: '#7FE0F0', icons: ['envelope', 'at', 'plane', 'stamp', 'inbox', 'chat'] },
+  sport: { base: '#050B08', g1: 'rgba(23,229,132,.13)', g2: 'rgba(120,220,170,.07)', accent: '#6FE8B0', icons: ['dumb', 'timer', 'pulse', 'kettle', 'bolt', 'chat'] },
   escrow: { base: '#050A07', g1: 'rgba(46,190,120,.14)', g2: 'rgba(230,190,90,.08)', accent: '#7FE3B0', icons: ['shield', 'lock', 'coin', 'key', 'doc', 'scale'] },
 }
 
-const ROOM: Record<string, string> = { s010: 's010', kino: 'kino', english: 'english', mail: 'mail', escrow: 'escrow' }
+const ROOM: Record<string, string> = { s010: 's010', kino: 'kino', english: 'english', mail: 'mail', escrow: 'escrow', sport: 'sport' }
 export const themeKey = (topic: string) => ROOM[topic] || 'bay'
 
 // раскладка плитки: позиция, поворот, масштаб — нерегулярная, чтобы узор не читался сеткой

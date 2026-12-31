@@ -368,7 +368,7 @@ let _chatTopic = 'general'
 export const setChatTopic = (t: string) => { _chatTopic = t }
 export const getChatTopic = () => _chatTopic
 /** Темы сервисов экосистемы S010 — в приложении Базы не показываются; в режиме chatonly — свой список. */
-const ECO_TOPICS = ['s010', 'english', 'mail', 'escrow', 'kino']
+const ECO_TOPICS = ['s010', 'english', 'mail', 'escrow', 'kino', 'sport']
 let _topicAllow: string[] | null = null
 export const setChatTopicAllow = (a: string[] | null) => { _topicAllow = a && a.length ? a : null }
 export const chatTopicFilter = <T extends { id: string }>(ts: T[]): T[] =>
