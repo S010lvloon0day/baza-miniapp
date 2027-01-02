@@ -406,7 +406,7 @@ export default function ProfilePage({ scrollToPlans, onScrolled, onCompete }: Pr
 
   return (
     <div className="flex-1 overflow-y-auto pb-navsafe">
-      <LangSwitch admin={!!(prof as { is_admin?: boolean } | null)?.is_admin} />
+      <LangSwitch admin={!!cfg.is_admin} />
       {/* Шапка */}
       <div className="flex flex-col items-center text-center px-4 pt-5 pb-1"
         style={{ background: 'radial-gradient(70% 60% at 50% 20%, rgba(122,77,255,.22), transparent 70%), radial-gradient(60% 50% at 80% 60%, rgba(61,139,255,.14), transparent 70%)' }}>
