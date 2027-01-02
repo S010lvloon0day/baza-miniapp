@@ -8,6 +8,28 @@
     <meta http-equiv="Expires" content="0" />
     <title>Чат S010</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+      /* Язык: выбор пользователя → язык Telegram. Русскоязычным — русская версия, остальным — английская. */
+      window.__LANG_OPEN = false /* true — включить автовыбор языка для всех */
+      ;(function () {
+        var l = null, q = new URLSearchParams(location.search).get('lang')
+        try { if (q === 'ru' || q === 'en') localStorage.setItem('lang', q); l = localStorage.getItem('lang') } catch (e) { l = q }
+        if (l !== 'ru' && l !== 'en') {
+          var u = window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user
+          var c = String((u && u.language_code) || 'ru').toLowerCase().split('-')[0]
+          l = !window.__LANG_OPEN || ['ru', 'be', 'uk', 'kk', 'ky', 'uz', 'tg', 'tk', 'hy', 'az'].indexOf(c) >= 0 ? 'ru' : 'en'
+        }
+        if (l !== 'en') return
+        document.documentElement.lang = 'en'
+        document.title = 'Pirate Cove · S010lvloon'
+        document.write('<script src="%BASE_URL%en.js?v=' + Date.now().toString(36).slice(0, -4) + '"><\/script>')
+        var f = window.fetch
+        window.fetch = function (r, o) {
+          if (typeof r === 'string' && r.indexOf('/api/') > 0 && r.indexOf('lang=en') < 0) r += (r.indexOf('?') < 0 ? '?' : '&') + 'lang=en'
+          return f.call(window, r, o)
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

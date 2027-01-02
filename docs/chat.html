@@ -8,23 +8,45 @@
     <meta http-equiv="Expires" content="0" />
     <title>Чат S010</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script type="module" crossorigin src="/baza-miniapp/assets/chat-3Qpu-mkh.js"></script>
+    <script>
+      /* Язык: выбор пользователя → язык Telegram. Русскоязычным — русская версия, остальным — английская. */
+      window.__LANG_OPEN = false /* true — включить автовыбор языка для всех */
+      ;(function () {
+        var l = null, q = new URLSearchParams(location.search).get('lang')
+        try { if (q === 'ru' || q === 'en') localStorage.setItem('lang', q); l = localStorage.getItem('lang') } catch (e) { l = q }
+        if (l !== 'ru' && l !== 'en') {
+          var u = window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user
+          var c = String((u && u.language_code) || 'ru').toLowerCase().split('-')[0]
+          l = !window.__LANG_OPEN || ['ru', 'be', 'uk', 'kk', 'ky', 'uz', 'tg', 'tk', 'hy', 'az'].indexOf(c) >= 0 ? 'ru' : 'en'
+        }
+        if (l !== 'en') return
+        document.documentElement.lang = 'en'
+        document.title = 'Pirate Cove · S010lvloon'
+        document.write('<script src="/baza-miniapp/en.js?v=' + Date.now().toString(36).slice(0, -4) + '"><\/script>')
+        var f = window.fetch
+        window.fetch = function (r, o) {
+          if (typeof r === 'string' && r.indexOf('/api/') > 0 && r.indexOf('lang=en') < 0) r += (r.indexOf('?') < 0 ? '?' : '&') + 'lang=en'
+          return f.call(window, r, o)
+        }
+      })()
+    </script>
+    <script type="module" crossorigin src="/baza-miniapp/assets/chat-Bbrnjzgu.js"></script>
     <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/chunk-DZNXM-SG.js">
     <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/preload-helper-DRXUecRX.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/jsx-runtime-puJCFw5Z.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/react-dom-DztrxvXs.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/client-gfT3JZDT.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/ErrorBoundary-Dw7A_Etg.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/proxy-DR0Y3OLY.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/AnimatePresence-tEZESRuj.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/jsx-runtime-C5IaHthf.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/react-dom-BgSI9tqC.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/client-Cc0qn9pV.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/ErrorBoundary-5IfrWrZX.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/proxy-DgXzatfY.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/AnimatePresence-DLbyInMX.js">
     <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/lottie-nUxafkpj.js">
     <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/pako-B4hM7FUY.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/Icon-kwtBo1rd.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/BazaMark-eLvklbF7.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/LogoTile-DSVoHN8F.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/PremiumBadge-C6E1F3wk.js">
-    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/ChatPage-CjLCHmbz.js">
-    <link rel="stylesheet" crossorigin href="/baza-miniapp/assets/ErrorBoundary-DXNFjG-O.css">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/Icon-CxKvfwvg.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/BazaMark-D-HJtsc2.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/LogoTile-DY4CV7UT.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/PremiumBadge-BUpHwVRM.js">
+    <link rel="modulepreload" crossorigin href="/baza-miniapp/assets/ChatPage-BXKJNA6L.js">
+    <link rel="stylesheet" crossorigin href="/baza-miniapp/assets/ErrorBoundary-DokrRjM4.css">
   </head>
   <body>
     <div id="root"></div>

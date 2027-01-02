@@ -13,6 +13,7 @@ import Globe from '../components/Globe'
 import EcoStrip from '../components/EcoStrip'
 import SectionArt, { POSTER_PAL, assignArts, artColors, artIndexFor } from '../components/SectionArt'
 import type { ProgressData } from '../api/client'
+import { EN } from '../i18n/rt'
 import { sklad } from '../api/sklad'
 import type { SkladStatus } from '../api/sklad'
 
@@ -390,7 +391,7 @@ export default function HomePage({ onSection, onMaterial, onTabCats, onCompete, 
       <div className="px-3.5 pt-1 flex flex-col gap-3">
 
         {/* Поиск курсов — строка с печатающимися примерами и квотой */}
-        {onSklad && (() => {
+        {!EN && onSklad && (() => {
           const isPrem = quota ? quota.premium : premium
           const limit = quota?.limit ?? (isPrem ? 5 : 1)
           const used = Math.min(limit, quota?.used_today ?? 0)

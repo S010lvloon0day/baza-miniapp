@@ -1,3 +1,4 @@
+import { origTitle } from '../i18n/rt'
 import { useEffect, useRef } from 'react'
 
 /** Анимированные обложки разделов: почти 50 разных рисунков, у каждого свой цвет.
@@ -522,11 +523,13 @@ const THEMES: [string[], string[]][] = [
 ]
 
 function prefsFor(title: string): string[] {
+  title = origTitle(title)
   const t = ` ${title.toLowerCase().replace(/_/g, ' ')} `, out: string[] = []
   for (const [kw, arts] of THEMES) if (kw.some(k => t.includes(k))) for (const a of arts) if (!out.includes(a)) out.push(a)
   return out
 }
 function rankFor(title: string): number {
+  title = origTitle(title)
   const t = ` ${title.toLowerCase().replace(/_/g, ' ')} `
   const i = THEMES.findIndex(([kw]) => kw.some(k => t.includes(k)))
   return i < 0 ? 999 : i

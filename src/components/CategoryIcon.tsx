@@ -1,4 +1,5 @@
 import Icon from './Icon'
+import { origTitle } from '../i18n/rt'
 import type { IconName } from './Icon'
 
 type IconKey =
@@ -50,6 +51,7 @@ const KEYWORD_TABLE: Array<[string[], IconKey]> = [
 ]
 
 export function resolveIcon(title: string): IconKey {
+  title = origTitle(title)
   const lower = title.toLowerCase()
   for (const [keywords, icon] of KEYWORD_TABLE) {
     if (keywords.some(kw => lower.includes(kw))) return icon

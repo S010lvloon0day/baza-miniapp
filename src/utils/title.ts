@@ -3,6 +3,8 @@
  * сами эмодзи убираются, а цветовые маркеры уровня 🟢🟡🟠🔴 превращаются в поле `level`,
  * которое интерфейс рисует фирменным ромбом. Пользовательский текст (чат, комментарии) не трогается.
  */
+import { regTitle } from '../i18n/rt'
+
 export type Level = 'easy' | 'mid' | 'hard'
 
 const LEVEL: Record<string, Level> = { '🟢': 'easy', '🟩': 'easy', '🟡': 'mid', '🟨': 'mid', '🟠': 'hard', '🟧': 'hard', '🔴': 'hard', '🟥': 'hard' }
@@ -34,6 +36,7 @@ export function cleanTitles<T>(data: T): T {
           const lead = val.trimStart().match(/^(?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\u{FE0F}\u{200D}\p{Extended_Pictographic}]*/u)
           if (lead && o[`${k}_icon`] === undefined) o[`${k}_icon`] = lead[0].replace(/\uFE0F/g, '')
           o[k] = stripEmoji(val)
+          if (k === 'title' && typeof o.title_ru === 'string') regTitle(o[k] as string, o.title_ru)
         } else if (val && typeof val === 'object') o[k] = walk(val)
       }
       return o
